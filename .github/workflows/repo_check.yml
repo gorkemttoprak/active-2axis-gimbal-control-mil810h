@@ -1,0 +1,27 @@
+name: Gimbal Repo Check
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify-project:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check project structure and 4-Kombine parameters
+        shell: bash
+        run: |
+          test -f README.md
+          test -f CLAUDE.md
+          test -f docs/muhendislik_ozeti.md
+          test -f docs/fea_ve_revizyon_akisi.md
+          test -f src/config_gimbal.m
+          test -f scripts/eval_2axis_core.m
+          test -f cad_imports/parca_notlari.csv
+          test -f cad_imports/solid_fea_ozet.csv
+          test -f results/teknik_rapor_ozeti.md
+          grep -q "38" src/config_gimbal.m
+          grep -q "140" src/config_gimbal.m

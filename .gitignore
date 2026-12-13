@@ -1,4 +1,7 @@
 *.asv
+*.slxc
 *.autosave
-*.mat
 slprj/
+results/*.mat
+results/*.fig
+results/*.png
