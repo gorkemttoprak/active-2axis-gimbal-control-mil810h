@@ -89,3 +89,51 @@ The control loop combines a high-bandwidth gyroscopic feedback path with a self-
 - **Criterion 1 (LOS Stability):** Both Pitch (`0.3073 mrad`) and Roll (`0.2609 mrad`) achieve >64% reduction over fixed PID and pass the `< 1.0 mrad` requirement.
 - **Criterion 2 (Actuator Limits):** Peak current (`0.0992 A`) and thermal dissipation (`0.0643 W`) remain well within continuous motor ratings.
 - **Criterion 3 (CI Structure Check):** Automated GitHub Actions workflow verifies repository integrity and baseline parameter synchronization on every push.
+
+---
+
+## Repository Structure
+
+```text
+tubitak-gimbal-ai/
+├── .github/workflows/repo_check.yml   # Automated CI (structure & 4-Kombine parameter checks)
+├── docs/
+│   ├── images/                        # Live MATLAB/Simscape stabilization & MIL-STD-810H plots
+│   ├── muhendislik_ozeti.md           # Control design rationale & NFOV jitter notes
+│   └── fea_ve_revizyon_akisi.md       # SolidWorks CAD & FEA handoff workflow
+├── src/
+│   └── config_gimbal.m                # Central plant, DC servo, IMU & 4-Kombine PID/FIS config
+├── scripts/
+│   ├── eval_2axis_core.m              # 2-axis (Pitch & Roll) closed-loop solver & RMS evaluator
+│   ├── tune_nfov_jitter.m             # Isolator cut-off (8.5 Hz) & NFOV pixel jitter sweep
+│   ├── import_fea_results.m           # SolidWorks modal frequency & stress verification bridge
+│   └── export_tubitak_report.m        # Automated markdown technical report generator
+├── models/                            # 49-rule Mamdani FIS & Simscape/Simulink plant models
+├── cad_imports/                       # SolidWorks part mass revisions & FEA modal summaries
+├── results/                           # Verified technical report outputs (teknik_rapor_ozeti.md)
+├── CLAUDE.md                          # AI engineering copilot rules & parameter guardrails
+├── README.md                          # Project overview, benchmark tables & live showcase
+└── LICENSE                            # MIT License
+```
+
+---
+
+<details>
+<summary><strong>▶ Türkçe Özet (Turkish Overview)</strong></summary>
+
+<br>
+
+Bu depo, zırhlı araç üstü elektro-optik faydalı yükler (`300 g`) için **MIL-STD-810H** titreşim ve şok profilleri altında çalışan **2 eksenli (Pitch & Roll) aktif gimbal stabilizasyonu** projesini (TÜBİTAK 2209-A & MTU-1) içerir.
+
+- **Kontrol Mimarisi (`4-Kombine`):** Sabit PID (`Kp = 38.00`, `Ki = 16.00`, `Kd = 2.40`) ile entegre **49 kurallı Mamdani Bulanık Mantık (Fuzzy-PID Hibrit)** denetleyici.
+- **Sensör ve İzolasyon:** `wn = 140.0 rad/s` (`zeta = 0.70`) IMU dinamiği ve `8.5 Hz` (`zeta = 0.30`) pasif tel halat izolatör eşleşmesi.
+- **2 Eksenli Başarım:** Sabit PID'ye kıyasla **%64.6** hata azaltımı sağlanarak Pitch ekseninde **`0.3073 mrad` RMS** (`11.27 px` NFOV), Roll ekseninde **`0.2609 mrad` RMS** (`9.57 px` NFOV) seviyesine ulaşılmıştır.
+- **CAD & FEA Entegrasyonu:** SolidWorks üzerinden gelen doğal frekans (`7.97 Hz`, `54.89 Hz`, `101.79 Hz`), gerilme ve kütle revizyonları `cad_imports/` üzerinden kontrol döngüsüne aktarılır.
+
+</details>
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE) — Copyright © 2026 Kadir Görkem Toprak.
