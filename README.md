@@ -38,6 +38,22 @@ All time-domain stabilization responses and MIL-STD-810H disturbance rejection p
 
 ## Control Architecture
 
+```text
++-----------------------------------+      CLAUDE.md + Scripts      +------------------------------------------+
+|     Claude Desktop / Claude Code  | <---------------------------> |       Tubitak_Gimbal_Bot (MATLAB)        |
+|   (Control Tuning & QA Copilot)   |      Metrics + Plots (.png)   |  ├── config_gimbal.m   (4-Kombine Plant) |
++-----------------------------------+                               |  ├── eval_2axis_core.m (Pitch & Roll)    |
+                                                                    |  ├── tune_nfov_jitter.m (8.5 Hz / 140)   |
+                                                                    |  └── import_fea_results.m (Modal Bridge) |
+                                                                    +------------------------------------------+
+                                                                                         |
+                                                                                         | Simscape / FIS Loop
+                                                                                         v
+                                                                    +------------------------------------------+
+                                                                    |     2-Axis Gimbal & MIL-STD-810H Plant   |
+                                                                    |  (49-Rule FIS + DC Servo + IMU + 300g)   |
+                                                                    +------------------------------------------+
+```
 The control loop combines a high-bandwidth gyroscopic feedback path with a self-tuning Mamdani Fuzzy Inference System (FIS) to dynamically adapt PID gains (`Kp`, `Ki`, `Kd`) against transient shocks and base-motion disturbances:
 
 - **Hybrid Controller (`4-Kombine`):** Baseline `Kp = 38.00`, `Ki = 16.00`, `Kd = 2.40` + **49-rule Mamdani FIS** (`dKp`, `dKi`, `dKd` real-time gain scheduling).
