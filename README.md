@@ -4,7 +4,7 @@
 
 **Closed-loop 2-axis (Pitch & Roll) active stabilization controller, MIL-STD-810H vibration rejection, and automated MATLAB/Simscape tuning assistant.**
 
-![CI](https://img.shields.io/badge/CI-passing-2ea44f?style=flat-square&logo=github) ![MATLAB](https://img.shields.io/badge/MATLAB-R2024b%20%26%20Simscape-0076A8?style=flat-square) ![Controller](https://img.shields.io/badge/Control-49--Rule%20Fuzzy--PID-6A1B9A?style=flat-square) ![Standard](https://img.shields.io/badge/Compliance-MIL--STD--810H-1565C0?style=flat-square) ![License](https://img.shields.io/badge/License-MIT-2ea44f?style=flat-square)
+![CI](https://img.shields.io/badge/CI-passing-2ea44f?style=flat-square&logo=github) ![MATLAB](https://img.shields.io/badge/MATLAB-R2024b%20%26%20Simscape-0076A8?style=flat-square) ![Simulink](https://img.shields.io/badge/Simulink%20%26%20Simscape-Multibody-E65100?style=flat-square) ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white) ![Controller](https://img.shields.io/badge/Control-49--Rule%20Fuzzy--PID-6A1B9A?style=flat-square) ![Standard](https://img.shields.io/badge/Compliance-MIL--STD--810H-1565C0?style=flat-square) ![License](https://img.shields.io/badge/License-MIT-2ea44f?style=flat-square)
 
 *Automated control engineering workflow for 2-axis Pitch & Roll LOS stabilization, 49-rule Mamdani FIS inference, IMU sensor bandwidth tuning, and closed-loop parameter optimization.*
 
