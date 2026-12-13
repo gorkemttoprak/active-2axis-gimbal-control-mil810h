@@ -61,6 +61,39 @@ The control loop combines a high-bandwidth gyroscopic feedback path with a self-
 - **Sensor & Isolator Coupling:** IMU dynamics (`wn = 140.0 rad/s`, `zeta = 0.70`) paired with a passive wire-rope isolator (`8.5 Hz`, `zeta = 0.30`).
 - **Modal Separation:** First isolator mode at `7.97 Hz`, structural modes at `54.89 Hz` and `101.79 Hz` — cleanly decoupled from the `15–45 Hz` vehicle chassis band.
 
+
+---
+
+## Mathematical Formulation & 49-Rule Fuzzy Matrix
+
+### 1. Closed-Loop Plant & Hybrid Fuzzy-PID Control Law
+
+The self-tuning Mamdani FIS adapts the baseline PID gains (`Kp0 = 38.00`, `Ki0 = 16.00`, `Kd0 = 2.40`) in real time using normalized tracking error $e(t)$ and error derivative $\dot{e}(t)$:
+
+$u(t) = \left(K_{p0} + \Delta K_p\right)e(t) + \left(K_{i0} + \Delta K_i\right)\int_{0}^{t} e(\tau)\,d\tau + \left(K_{d0} + \Delta K_d\right)\frac{de(t)}{dt}$
+
+- **DC Servo Actuator Dynamics** ($R_a = 45\,\Omega$, $L_a = 3\,\text{mH}$, $K_{tm} = K_e = 0.85$, $J_m = 1.7\times 10^{-3}\,\text{kg}\cdot\text{m}^2$):
+
+$G_{\text{motor}}(s) = \frac{\Omega(s)}{V_a(s)} = \frac{K_{tm}}{(L_a s + R_a)(J_m s + B_m) + K_{tm} K_e}$
+
+- **IMU Feedback & Wire-Rope Isolator Coupling** ($\omega_{n,\text{imu}} = 140\,\text{rad/s}$, $\zeta_{\text{imu}} = 0.70$; $f_{\text{iso}} = 8.5\,\text{Hz}$, $\zeta_{\text{iso}} = 0.30$):
+
+$H_{\text{imu}}(s) = \frac{\omega_{n,\text{imu}}^2}{s^2 + 2\zeta_{\text{imu}}\omega_{n,\text{imu}}s + \omega_{n,\text{imu}}^2}, \qquad T_{\text{iso}}(s) = \frac{2\zeta_{\text{iso}}\omega_{\text{iso}}s + \omega_{\text{iso}}^2}{s^2 + 2\zeta_{\text{iso}}\omega_{\text{iso}}s + \omega_{\text{iso}}^2}$
+
+### 2. 49-Rule Mamdani Fuzzy Rule Base (`7 × 7` FAM Matrix)
+
+Linguistic variables use seven triangular membership functions: **`NL`** (Negative Large), **`NM`** (Negative Medium), **`NS`** (Negative Small), **`ZR`** (Zero), **`PS`** (Positive Small), **`PM`** (Positive Medium), and **`PL`** (Positive Large). Each cell lists the scheduled gain increments **`(ΔKp / ΔKi / ΔKd)`**:
+
+| $e \backslash \dot{e}$ | `NL` | `NM` | `NS` | `ZR` | `PS` | `PM` | `PL` |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`NL`** | `PL / NL / PS` | `PL / NL / NS` | `PM / NM / NL` | `PM / NM / NL` | `PS / NS / NL` | `ZR / ZR / NM` | `ZR / ZR / PS` |
+| **`NM`** | `PL / NL / PS` | `PL / NL / NS` | `PM / NM / NL` | `PS / NS / NM` | `PS / NS / NM` | `ZR / ZR / NS` | `NS / ZR / ZR` |
+| **`NS`** | `PM / NL / ZR` | `PM / NM / NS` | `PM / NS / NM` | `PS / NS / NM` | `ZR / ZR / NS` | `NS / PS / NS` | `NS / PS / ZR` |
+| **`ZR`** | `PM / NM / ZR` | `PM / NM / NS` | `PS / NS / NS` | `ZR / ZR / NS` | `NS / PS / NS` | `NM / PM / NS` | `NM / PM / ZR` |
+| **`PS`** | `PS / NM / ZR` | `PS / NS / ZR` | `ZR / ZR / ZR` | `NS / PS / ZR` | `NS / PS / ZR` | `NM / PM / ZR` | `NM / PL / ZR` |
+| **`PM`** | `PS / ZR / PL` | `ZR / ZR / NS` | `NS / PS / PS` | `NM / PS / PS` | `NM / PM / PS` | `NM / PL / PS` | `NL / PL / PL` |
+| **`PL`** | `ZR / ZR / PL` | `ZR / ZR / PM` | `NM / PS / PM` | `NM / PM / PM` | `NM / PM / PS` | `NL / PL / PS` | `NL / PL / PL` |
+
 ---
 
 ## Control & Simulation Catalog
