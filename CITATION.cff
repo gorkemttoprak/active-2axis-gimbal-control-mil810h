@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this control framework or Fuzzy-PID parameters in your research, please cite it as below."
+title: "2-Axis Active Gimbal Stabilization (Pitch & Roll) with 49-Rule Fuzzy-PID Control"
+authors:
+  - family-names: "Toprak"
+    given-names: "Kadir Gorkem"
+date-released: 2026-12-14
+version: "1.0.0"
+license: "MIT"
+repository-code: "https://github.com/gorkemttoprak/tubitak-gimbal-ai"
