@@ -7,4 +7,4 @@ authors:
 date-released: 2026-12-14
 version: "1.0.0"
 license: "MIT"
-repository-code: "https://github.com/gorkemttoprak/tubitak-gimbal-ai"
+repository-code: "https://github.com/gorkemttoprak/active-2axis-gimbal-control-mil810h"

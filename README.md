@@ -147,7 +147,7 @@ $\sigma_{\text{LOS}} = \sqrt{\int_{f_1}^{f_2} \left|T_{\text{cl}}(j2\pi f)\right
 ## Repository Structure
 
 ```text
-tubitak-gimbal-ai/
+active-2axis-gimbal-control-mil810h/
 ├── .github/workflows/repo_check.yml   # Automated CI (structure & 4-Kombine parameter checks)
 ├── docs/
 │   ├── images/                        # Live MATLAB/Simscape stabilization & MIL-STD-810H plots
