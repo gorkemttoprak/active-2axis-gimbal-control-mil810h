@@ -41,7 +41,7 @@ All time-domain stabilization responses and MIL-STD-810H disturbance rejection p
 
 ### Frequency-Domain PSD Attenuation & Sensitivity Bode (`15–45 Hz`)
 
-![MIL-STD-810H PSD Attenuation and Closed-Loop Sensitivity Bode](docs/images/psd_bode_attenuation.png)
+![MIL-STD-810H PSD Attenuation and Closed-Loop Sensitivity Bode](docs/images/psd_bode_attenuation_v2.png)
 
 ## Control Architecture
 
