@@ -111,9 +111,9 @@ $\Delta K_{\{p,i,d\}} = \frac{\sum_{j=1}^{49} \mu_j(e, \dot{e}) \cdot c_j}{\sum_
 
 ### 5. MIL-STD-810H PSD-to-NFOV Optical Jitter Mapping
 
-RMS Line-of-Sight jitter $\sigma_{\text{LOS}}$ derived from the MIL-STD-810H Power Spectral Density $\Phi_{\text{810H}}(f)$ maps directly to sensor pixel displacement ($1920\times 1080$, $\text{NFOV} = 3^\circ$, $\text{IFOV} \approx 27.27\,\mu\text{rad/px}$):
-
-$\sigma_{\text{LOS}} = \sqrt{\int_{f_1}^{f_2} \left|T_{\text{cl}}(j2\pi f)\right|^2 \Phi_{\text{810H}}(f)\,df}, \qquad J_{\text{px}} = \frac{\sigma_{\text{LOS}}}{\text{IFOV}} \implies \begin{cases} J_{\text{pitch}} = \dfrac{0.3073\,\text{mrad}}{0.02727\,\text{mrad/px}} = \mathbf{11.27\,\text{px}} \\[8pt] J_{\text{roll}} = \dfrac{0.2609\,\text{mrad}}{0.02727\,\text{mrad/px}} = \mathbf{9.57\,\text{px}} \end{cases}$
+RMS Line-of-Sight jitter $$
+\sigma_{\text{LOS}} = \sqrt{\int_{f_1}^{f_2} |T_{\text{cl}}(j 2\pi f)|^2 \, \Phi_{\text{810H}}(f)\,df}, \qquad J_{\text{px}} = \frac{\sigma_{\text{LOS}}}{\text{IFOV}} \implies \begin{cases} J_{\text{pitch}} = \dfrac{0.3073\,\text{mrad}}{0.02727\,\text{mrad/px}} = \mathbf{11.27\,\text{px}} \\[8pt] J_{\text{roll}} = \dfrac{0.2609\,\text{mrad}}{0.02727\,\text{mrad/px}} = \mathbf{9.57\,\text{px}} \end{cases}
+$$
 
 ---
 
