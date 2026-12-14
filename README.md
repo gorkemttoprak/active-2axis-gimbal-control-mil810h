@@ -99,10 +99,50 @@ Linguistic variables use seven triangular membership functions: **`NL`** (Negati
 
 ### 3. Coupled 2-Axis State-Space & Disturbance Rejection Model
 
-The coupled Pitch ($\theta_p$) and Roll ($\theta_r$) electromechanical plant with armature currents ($i_{a,p}, i_{a,r}$) under MIL-STD-810H base disturbance $\mathbf{d}(t)$ is formulated in state-space as:
+The coupled Pitch (\theta_p) and Roll (\theta_r) electromechanical plant with armature currents (i_{a,p}, i_{a,r}) under MIL-STD-810H base disturbance d(t) is formulated in state-space as:
+
+)
+\dot{\mathbf{x}}(t) = \mathbf{A}\mathbf{x}(t) + \mathbf{B}\mathbf{u}(t) + \mathbf{E}\mathbf{d}(t), \qquad \mathbf{x}(t) = \begin{bmatrix} \theta_p \\ \dot{\theta}_p \\ i_{a,p} \\ \theta_r \\ \dot{\theta}_r \\ i_{a,r} \end{bmatrix}^{\mathsf{T}}
+)
+
+### 4. Mamdani Centroid Defuzzification & Loop Sensitivity
+
+Continuous gain increments \Delta K_{p,i,d} are computed across all N = 49 active rules via Center-of-Gravity (Centroid) defuzzification, shaping the closed-loop sensitivity S(s) against the 15--45 Hz chassis vibration band:
+
+### 3. Coupled 2-Axis State-Space & Disturbance Rejection Model
+
+The coupled Pitch (\theta_p) and Roll (\theta_r) electromechanical plant with armature currents (i_{a,p}, i_{a,r}) under MIL-STD-810H base disturbance d(t) is formulated in state-space as:
 
 $$
-\sigma_{\text{LOS}} = \sqrt{\int_{f_1}^{f_2} |T_{\text{cl}}(j 2\pi f)|^2 \, \Phi_{\text{810H}}(f)\,df}, \qquad J_{\text{px}} = \frac{\sigma_{\text{LOS}}}{\text{IFOV}} \implies \left\{\begin{array}{l} J_{\text{pitch}} = \dfrac{0.3073\,\text{mrad}}{0.02727\,\text{mrad/px}} = \mathbf{11.27\,\text{px}} \\[6pt] J_{\text{roll}} = \dfrac{0.2609\,\text{mrad}}{0.02727\,\text{mrad/px}} = \mathbf{9.57\,\text{px}} \end{array}\right.
+\dot{\mathbf{x}}(t) = \mathbf{A}\mathbf{x}(t) + \mathbf{B}\mathbf{u}(t) + \mathbf{E}\mathbf{d}(t), \qquad \mathbf{x}(t) = \begin{bmatrix} \theta_p \\ \dot{\theta}_p \\ i_{a,p} \\ \theta_r \\ \dot{\theta}_r \\ i_{a,r} \end{bmatrix}^{\mathsf{T}}
+$$
+\Delta K_{p,i,d} = \frac{\sum_{j=1}^{49} \mu_j(e,\dot{e}) \cdot c_j}{\sum_{j=1}^{49} \mu_j(e,\dot{e})}, \qquad S(s) = \frac{1}{1 + L(s)}, \qquad T(s) = \frac{L(s)}{1 + L(s)}
+### 3. Coupled 2-Axis State-Space & Disturbance Rejection Model
+
+The coupled Pitch (\theta_p) and Roll (\theta_r) electromechanical plant with armature currents (i_{a,p}, i_{a,r}) under MIL-STD-810H base disturbance d(t) is formulated in state-space as:
+
+$$
+\dot{\mathbf{x}}(t) = \mathbf{A}\mathbf{x}(t) + \mathbf{B}\mathbf{u}(t) + \mathbf{E}\mathbf{d}(t), \qquad \mathbf{x}(t) = \begin{bmatrix} \theta_p \\ \dot{\theta}_p \\ i_{a,p} \\ \theta_r \\ \dot{\theta}_r \\ i_{a,r} \end{bmatrix}^{\mathsf{T}}
+$$
+
+### 5. MIL-STD-810H PSD-to-NFOV Optical Jitter Mapping
+
+RMS Line-of-Sight jitter \sigma_{\text{LOS}} derived from the MIL-STD-810H Power Spectral Density \Phi_{\text{810H}}(f) maps directly to sensor pixel displacement (1920 \times 1080, \text{NFOV} = 3^\circ, \text{IFOV} \approx 27.27\,\mu\text{rad/px}):
+
+### 4. Mamdani Centroid Defuzzification & Loop Sensitivity
+
+Continuous gain increments \Delta K_{p,i,d} are computed across all N = 49 active rules via Center-of-Gravity (Centroid) defuzzification, shaping the closed-loop sensitivity S(s) against the 15--45 Hz chassis vibration band:
+
+$$
+\Delta K_{p,i,d} = \frac{\sum_{j=1}^{49} \mu_j(e,\dot{e}) \cdot c_j}{\sum_{j=1}^{49} \mu_j(e,\dot{e})}, \qquad S(s) = \frac{1}{1 + L(s)}, \qquad T(s) = \frac{L(s)}{1 + L(s)}
+$$
+\sigma_{\text{LOS}} = \sqrt{\int_{f_1}^{f_2} |T_{\text{cl}}(j 2\pi f)|^2 \, \Phi_{\text{810H}}(f)\,df}, \qquad J_{\text{px}} = \frac{\sigma_{\text{LOS}}}{\text{IFOV}} \implies \begin{cases} J_{\text{pitch}} = \dfrac{0.3073\,\text{mrad}}{0.02727\,\text{mrad/px}} = \mathbf{11.27\,\text{px}} \\[8pt] J_{\text{roll}} = \dfrac{0.2609\,\text{mrad}}{0.02727\,\text{mrad/px}} = \mathbf{9.57\,\text{px}} \end{cases}
+### 4. Mamdani Centroid Defuzzification & Loop Sensitivity
+
+Continuous gain increments \Delta K_{p,i,d} are computed across all N = 49 active rules via Center-of-Gravity (Centroid) defuzzification, shaping the closed-loop sensitivity S(s) against the 15--45 Hz chassis vibration band:
+
+$$
+\Delta K_{p,i,d} = \frac{\sum_{j=1}^{49} \mu_j(e,\dot{e}) \cdot c_j}{\sum_{j=1}^{49} \mu_j(e,\dot{e})}, \qquad S(s) = \frac{1}{1 + L(s)}, \qquad T(s) = \frac{L(s)}{1 + L(s)}
 $$
 
 ---
