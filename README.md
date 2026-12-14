@@ -193,4 +193,6 @@ Released under the [MIT License](LICENSE) — Copyright © 2026 Kadir Görkem To
 
 ### Live Showcase
 
+![2-Axis Gimbal Live Waveform Ripples](docs/waveform_ripples.gif)
+
 ![2-Axis Gimbal Live Showcase Animation](docs/live_showcase.gif)
