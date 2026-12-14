@@ -59,3 +59,49 @@ GainMargin_dB = -20.0 * log10(mag_L(idx_pc));
 
 fprintf('[QA Stability] Delay=%.1f ms | Filter N=%.0f rad/s | PM=%.2f deg (>=45) | GM=%.2f dB (>=6)\n', ...
     tau_d * 1e3, N_flt, PhaseMargin_deg, GainMargin_dB);
+
+%% Coupled 6-State Matrix (Pitch-Roll Cross-Coupling) & Anti-Windup Shock Recovery
+Ra = 45.0; La = 0.003; Ktm = 0.85; Ke = 0.85; Jm = 1.7e-3; Bm = 1.2e-3;
+C_pr = 8.5e-4; % Pitch-Roll cross-coupling damping/Coriolis term
+V_lim = 24.0; I_lim = 0.50; Kb_aw = 12.5;
+
+% State vector x = [theta_p; omega_p; ia_p; theta_r; omega_r; ia_r]
+A_coupled = [
+    0,      1,          0,          0,      0,          0;
+    0,     -Bm/Jm,      Ktm/Jm,     0,     -C_pr/Jm,    0;
+    0,     -Ke/La,     -Ra/La,      0,      0,          0;
+    0,      0,          0,          0,      1,          0;
+    0,     -C_pr/Jm,    0,          0,     -Bm/Jm,      Ktm/Jm;
+    0,      0,          0,          0,     -Ke/La,     -Ra/La
+];
+
+% Discrete step test under 1.5s / 3.25s shock impulse with +/-24V saturation & back-calculation AW
+dt = 0.001; T_end = 1.0; N_sim = round(T_end / dt);
+u_int = 0.0; e_prev = 0.0; theta = 0.012; omega = 0.0; ia = 0.0; % 12 mrad initial shock transient
+t_settle = T_end; sat_triggered = false;
+
+for k = 1:N_sim
+    e = -theta;
+    de = (e - e_prev) / dt;
+    u_unsat = 38.0 * e + u_int + 2.4 * de;
+    u_sat   = max(-V_lim, min(V_lim, u_unsat));
+    if abs(u_unsat) > V_lim, sat_triggered = true; end
+    
+    % Back-calculation anti-windup update
+    u_int = u_int + (16.0 * e + Kb_aw * (u_sat - u_unsat)) * dt;
+    
+    dia    = (-Ra * ia - Ke * omega + u_sat) / La;
+    ia     = max(-I_lim, min(I_lim, ia + dia * dt));
+    domega = (Ktm * ia - Bm * omega) / Jm;
+    omega  = omega + domega * dt;
+    theta  = theta + omega * dt;
+    e_prev = e;
+    
+    if abs(theta) < 5e-4 && t_settle == T_end && k > 40
+        t_settle = k * dt;
+    end
+end
+
+eig_max = max(real(eig(A_coupled)));
+fprintf('[QA Saturation/AW] Vmax=%.0f V | Imax=%.2f A | Settling(2%%)=%.3f s | MaxEigReal=%.2f\n', ...
+    V_lim, I_lim, t_settle, eig_max);

@@ -30,3 +30,10 @@ cfg.tau_delay    = 0.0015;   % [s] 1.5 ms MCU + SPI + PWM loop latency (e^-tau*s
 cfg.N_deriv      = 300.0;    % [rad/s] Derivative low-pass filter cutoff N/(1 + N/s)
 cfg.imu_arw      = 0.15;     % [deg/sqrt(hr)] MEMS gyro Angle Random Walk noise density
 cfg.imu_noise_sd = (cfg.imu_arw * pi / 180 / 60) * sqrt(1000); % [rad/s] RMS at 1 kHz
+
+%% Actuator Saturation, Back-Calculation Anti-Windup & 2-Axis Cross-Coupling
+cfg.V_max        = 24.0;     % [V] Bus supply voltage limit (+/- 24 V)
+cfg.I_max        = 0.50;     % [A] Continuous armature current limit (tau_max = 0.425 Nm)
+cfg.Kb_aw        = 12.5;     % [1/s] Back-calculation anti-windup tracking gain (1/Tt)
+cfg.J_cross      = 1.4e-4;   % [kg*m^2] Pitch-Roll dynamic cross-coupling inertia
+cfg.C_coriolis   = 8.5e-4;   % [N*m*s/rad] Coupled gimbal Coriolis/viscous cross-term
