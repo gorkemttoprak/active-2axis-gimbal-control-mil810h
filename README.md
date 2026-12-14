@@ -70,19 +70,19 @@ The control loop combines a high-bandwidth gyroscopic feedback path with a self-
 
 ### 1. Closed-Loop Plant & Hybrid Fuzzy-PID Control Law
 
-The self-tuning Mamdani FIS adapts the baseline PID gains (`Kp0 = 38.00`, `Ki0 = 16.00`, `Kd0 = 2.40`) in real time using normalized tracking error `e(t)` and error derivative `\dot{e}(t)`:
+The self-tuning Mamdani FIS adapts the baseline PID gains ($K_{p0} = 38.00$, $K_{i0} = 16.00$, $K_{d0} = 2.40$) in real time using normalized tracking error $e(t)$ and error derivative $\dot{e}(t)$:
 
 $$
 u(t) = (K_{p0} + \Delta K_p)\,e(t) + (K_{i0} + \Delta K_i)\int_0^t e(\tau)\,d\tau + (K_{d0} + \Delta K_d)\frac{de(t)}{dt}
 $$
 
-* **DC Servo Actuator Dynamics** (`R_a = 45\,\Omega`, `L_a = 3\,\text{mH}`, `K_{tm} = K_e = 0.85`, `J_m = 1.7 \times 10^{-3}\,\text{kg}\cdot\text{m}^2`):
+* **DC Servo Actuator Dynamics** ($R_a = 45\,\Omega$, $L_a = 3\,\text{mH}$, $K_{tm} = K_e = 0.85$, $J_m = 1.7 \times 10^{-3}\,\text{kg}\cdot\text{m}^2$):
 
 $$
 G_{\text{motor}}(s) = \frac{\Omega(s)}{V_a(s)} = \frac{K_{tm}}{(L_a s + R_a)(J_m s + B_m) + K_{tm} K_e}
 $$
 
-* **IMU Feedback & Wire-Rope Isolator Coupling** (`\omega_{n,\text{imu}} = 140\,\text{rad/s}`, `\zeta_{\text{imu}} = 0.70`; `f_{\text{iso}} = 8.5\,\text{Hz}`, `\zeta_{\text{iso}} = 0.30`):
+* **IMU Feedback & Wire-Rope Isolator Coupling** ($\omega_{n,\text{imu}} = 140\,\text{rad/s}$, $\zeta_{\text{imu}} = 0.70$; $f_{\text{iso}} = 8.5\,\text{Hz}$, $\zeta_{\text{iso}} = 0.30$):
 
 $$
 H_{\text{imu}}(s) = \frac{\omega_{n,\text{imu}}^2}{s^2 + 2\zeta_{\text{imu}}\omega_{n,\text{imu}} s + \omega_{n,\text{imu}}^2}, \qquad T_{\text{iso}}(s) = \frac{2\zeta_{\text{iso}}\omega_{\text{iso}} s + \omega_{\text{iso}}^2}{s^2 + 2\zeta_{\text{iso}}\omega_{\text{iso}} s + \omega_{\text{iso}}^2}
@@ -104,7 +104,7 @@ Linguistic variables use seven triangular membership functions: **`NL`** (Negati
 
 ### 3. Coupled 2-Axis State-Space & Disturbance Rejection Model
 
-The coupled Pitch (`\theta_p`) and Roll (`\theta_r`) electromechanical plant with armature currents (`i_{a,p}, i_{a,r}`) under MIL-STD-810H base disturbance `d(t)` is formulated in state-space as:
+The coupled Pitch ($\theta_p$) and Roll ($\theta_r$) electromechanical plant with armature currents ($i_{a,p}, i_{a,r}$) under MIL-STD-810H base disturbance $d(t)$ is formulated in state-space as:
 
 $$
 \dot{\mathbf{x}}(t) = \mathbf{A}\mathbf{x}(t) + \mathbf{B}\mathbf{u}(t) + \mathbf{E}\mathbf{d}(t), \qquad \mathbf{x}(t) = \begin{bmatrix} \theta_p & \dot{\theta}_p & i_{a,p} & \theta_r & \dot{\theta}_r & i_{a,r} \end{bmatrix}^{\mathsf{T}}
@@ -112,7 +112,7 @@ $$
 
 ### 4. Mamdani Centroid Defuzzification & Loop Sensitivity
 
-Continuous gain increments `\Delta K_{p,i,d}` are computed across all `N = 49` active rules via Center-of-Gravity (Centroid) defuzzification, shaping the closed-loop sensitivity `S(s)` against the `15--45 Hz` chassis vibration band:
+Continuous gain increments $\Delta K_{p,i,d}$ are computed across all $N = 49$ active rules via Center-of-Gravity (Centroid) defuzzification, shaping the closed-loop sensitivity $S(s)$ against the $15\text{--}45\,\text{Hz}$ chassis vibration band:
 
 $$
 \Delta K_{p,i,d} = \frac{\sum_{j=1}^{49} \mu_j(e,\dot{e}) \cdot c_j}{\sum_{j=1}^{49} \mu_j(e,\dot{e})}, \qquad S(s) = \frac{1}{1 + L(s)}, \qquad T(s) = \frac{L(s)}{1 + L(s)}
@@ -120,11 +120,15 @@ $$
 
 ### 5. MIL-STD-810H PSD-to-NFOV Optical Jitter Mapping
 
-RMS Line-of-Sight jitter `\sigma_{\text{LOS}}` derived from the MIL-STD-810H Power Spectral Density `\Phi_{\text{810H}}(f)` maps directly to sensor pixel displacement (`1920 \times 1080`, `\text{NFOV} = 3^\circ`, `\text{IFOV} \approx 27.27\,\mu\text{rad/px}`):
+RMS Line-of-Sight jitter $\sigma_{\text{LOS}}$ derived from the MIL-STD-810H Power Spectral Density $\Phi_{\text{810H}}(f)$ maps directly to sensor pixel displacement ($1920 \times 1080$, $\text{NFOV} = 3^\circ$, $\text{IFOV} \approx 27.27\,\mu\text{rad/px}$):
 
 $$
-\sigma_{\text{LOS}} = \sqrt{\int_{f_1}^{f_2} |T_{\text{cl}}(j 2\pi f)|^2 \, \Phi_{\text{810H}}(f)\,df}, \qquad J_{\text{px}} = \frac{\sigma_{\text{LOS}}}{\text{IFOV}} \implies \begin{cases} J_{\text{pitch}} = \dfrac{0.3073\,\text{mrad}}{0.02727\,\text{mrad/px}} = \mathbf{11.27\,\text{px}} \\[8pt] J_{\text{roll}} = \dfrac{0.2609\,\text{mrad}}{0.02727\,\text{mrad/px}} = \mathbf{9.57\,\text{px}} \end{cases}
+\begin{aligned}
+\sigma_{\text{LOS}} &= \sqrt{\int_{f_1}^{f_2} |T_{\text{cl}}(j 2\pi f)|^2 \, \Phi_{\text{810H}}(f)\,df} \\[8pt]
+J_{\text{px}} &= \frac{\sigma_{\text{LOS}}}{\text{IFOV}} \implies \begin{cases} J_{\text{pitch}} = \dfrac{0.3073\,\text{mrad}}{0.02727\,\text{mrad/px}} = \mathbf{11.27\,\text{px}} \\[8pt] J_{\text{roll}} = \dfrac{0.2609\,\text{mrad}}{0.02727\,\text{mrad/px}} = \mathbf{9.57\,\text{px}} \end{cases}
+\end{aligned}
 $$
+
 
 ## Control & Simulation Catalog
 
