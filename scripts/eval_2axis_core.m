@@ -29,3 +29,33 @@ axis2Res.rollPeakCurrA = max(abs(lsim(feedback(C*G_gyro,G_r),d_iso*0.85,dist.t)/
 axis2Res.rollWfovPx = axis2Res.rollHybRmsMrad/ifovW; axis2Res.rollNfovPx = axis2Res.rollHybRmsMrad/ifovN;
 fprintf('\n=== 2 EKSENLI (PITCH & ROLL) ANALIZ OZETI ===\nPITCH Hibrit: %.4f mrad (%.2f px) | ROLL Hibrit: %.4f mrad (%.2f px)\n', axis2Res.pitchHybRmsMrad, axis2Res.pitchNfovPx, axis2Res.rollHybRmsMrad, axis2Res.rollNfovPx);
 end
+
+%% Frequency-Domain Stability Margins with Loop Delay (e^-tau*s) & Derivative Filter
+w_grid = logspace(0, 3, 2000); % 1 to 1000 rad/s
+s_jw   = 1j * w_grid;
+
+tau_d  = 0.0015;  % 1.5 ms loop delay
+N_flt  = 300.0;   % Derivative filter bandwidth [rad/s]
+Ra = 45.0; La = 0.003; Ktm = 0.85; Ke = 0.85; Jm = 1.7e-3; Bm = 1.2e-3;
+wn_imu = 140.0; z_imu = 0.70;
+
+G_motor = Ktm ./ ((La .* s_jw + Ra) .* (Jm .* s_jw + Bm) + Ktm * Ke);
+G_plant = G_motor ./ s_jw;
+H_imu   = (wn_imu^2) ./ (s_jw.^2 + 2 * z_imu * wn_imu .* s_jw + wn_imu^2);
+C_pid_f = 38.0 + 16.0 ./ s_jw + (2.4 * N_flt .* s_jw) ./ (s_jw + N_flt);
+D_delay = exp(-tau_d .* s_jw);
+
+L_jw = C_pid_f .* G_plant .* H_imu .* D_delay;
+mag_L = abs(L_jw);
+phs_L = unwrap(angle(L_jw)) * (180 / pi);
+
+% Gain Crossover (|L| = 1 -> Phase Margin)
+[~, idx_gc] = min(abs(mag_L - 1.0));
+PhaseMargin_deg = 180.0 + phs_L(idx_gc);
+
+% Phase Crossover (Phase = -180 deg -> Gain Margin)
+[~, idx_pc] = min(abs(phs_L + 180.0));
+GainMargin_dB = -20.0 * log10(mag_L(idx_pc));
+
+fprintf('[QA Stability] Delay=%.1f ms | Filter N=%.0f rad/s | PM=%.2f deg (>=45) | GM=%.2f dB (>=6)\n', ...
+    tau_d * 1e3, N_flt, PhaseMargin_deg, GainMargin_dB);

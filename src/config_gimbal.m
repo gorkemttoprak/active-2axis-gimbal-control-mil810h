@@ -25,3 +25,8 @@ cfg.sim.stopTime     = 5.0;       % Simulasyon suresi [s]
 cfg.sim.maxErrTarget = 0.001;     % Hedef acisal hata esigi [rad]
 end
 
+%% Sensor Noise, Loop Latency & Derivative Filter (Real-World Robustness)
+cfg.tau_delay    = 0.0015;   % [s] 1.5 ms MCU + SPI + PWM loop latency (e^-tau*s)
+cfg.N_deriv      = 300.0;    % [rad/s] Derivative low-pass filter cutoff N/(1 + N/s)
+cfg.imu_arw      = 0.15;     % [deg/sqrt(hr)] MEMS gyro Angle Random Walk noise density
+cfg.imu_noise_sd = (cfg.imu_arw * pi / 180 / 60) * sqrt(1000); % [rad/s] RMS at 1 kHz
