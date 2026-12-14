@@ -189,3 +189,8 @@ Bu depo, zırhlı araç üstü elektro-optik faydalı yükler (`300 g`) için **
 ## License
 
 Released under the [MIT License](LICENSE) — Copyright © 2026 Kadir Görkem Toprak.
+
+
+### Live Showcase
+
+![2-Axis Gimbal Live Showcase Animation](docs/live_showcase.gif)
