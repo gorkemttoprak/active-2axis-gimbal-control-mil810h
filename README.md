@@ -14,6 +14,8 @@
 
 ---
 
+![2-Axis Gimbal Live Waveform Ripples](docs/waveform_ripples.gif)
+
 ## Control Performance (`4-Kombine`)
 
 Designed for a **300 g** electro-optical dummy payload under **MIL-STD-810H** armored vehicle vibration and shock profiles, maintaining Line-of-Sight (LOS) RMS jitter strictly below the **1.0 mrad** threshold.
@@ -192,7 +194,4 @@ Released under the [MIT License](LICENSE) — Copyright © 2026 Kadir Görkem To
 
 
 ### Live Showcase
-
-![2-Axis Gimbal Live Waveform Ripples](docs/waveform_ripples.gif)
-
 ![2-Axis Gimbal Live Showcase Animation](docs/live_showcase.gif)
