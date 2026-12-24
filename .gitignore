@@ -4,3 +4,9 @@
 slprj/
 results/*.mat
 results/*.fig
+results/run_status.txt
+__pycache__/
+Gimbal_Karsilastirma_*/
+*.slprj
+.DS_Store
+Thumbs.db

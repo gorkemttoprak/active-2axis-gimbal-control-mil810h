@@ -1,43 +1,26 @@
-function [dKp, dKi, dKd] = eval_fuzzy_scheduler(e_mrad, de_mrads)
-% EVAL_FUZZY_SCHEDULER 49-Rule (7x7 FAM) Mamdani Gain-Scheduling Inference
-% Inputs normalized to [-1, 1] over +/-2.0 mrad and +/-50.0 mrad/s
-
-e_n  = max(-1, min(1, e_mrad / 2.0));
-de_n = max(-1, min(1, de_mrads / 50.0));
-
-centers = linspace(-1, 1, 7); % NL, NM, NS, ZR, PS, PM, PL
-sigma   = 0.34;
-
-mu_e  = exp(-0.5 * ((e_n  - centers) / sigma).^2);
-mu_de = exp(-0.5 * ((de_n - centers) / sigma).^2);
-
-% 7x7 Rule Base Weights (dKp_scale, dKi_scale, dKd_scale)
-W_kp = [
-    1.00  0.90  0.75  0.60  0.30  0.10  0.00;
-    0.90  0.75  0.55  0.40  0.15  0.00 -0.10;
-    0.75  0.55  0.35  0.20  0.00 -0.15 -0.25;
-    0.60  0.40  0.20  0.00  0.20  0.40  0.60;
-   -0.25 -0.15  0.00  0.20  0.35  0.55  0.75;
-   -0.10  0.00  0.15  0.40  0.55  0.75  0.90;
-    0.00  0.10  0.30  0.60  0.75  0.90  1.00
-];
-
-W_kd = [
-    0.20  0.35  0.55  0.75  0.85  0.95  1.00;
-    0.15  0.30  0.50  0.65  0.80  0.90  0.95;
-    0.10  0.25  0.40  0.55  0.70  0.80  0.85;
-    0.00  0.15  0.30  0.00  0.30  0.15  0.00;
-    0.85  0.80  0.70  0.55  0.40  0.25  0.10;
-    0.95  0.90  0.80  0.65  0.50  0.30  0.15;
-    1.00  0.95  0.85  0.75  0.55  0.35  0.20
-];
-
-W_ki = 1.0 - 0.85 * abs(W_kp); % Reduce integral action during large shock transients
-
-F = mu_e' * mu_de; % 7x7 firing strength matrix
-f_sum = sum(F(:)) + 1e-12;
-
-dKp = 26.0 * sum(sum(F .* W_kp)) / f_sum;
-dKd =  1.8 * sum(sum(F .* W_kd)) / f_sum;
-dKi =  8.0 * sum(sum(F .* W_ki)) / f_sum;
+function delta = eval_fuzzy_scheduler(f, e, rate, kind)
+% Input vectors in rad and rad/s. Result has one row per axis.
+v = max(-1,min(1,[e(:) rate(:)]./f.span));
+if strcmp(kind,'sugeno')
+    a = exp(-0.5*((v(:,1)-f.centers)/f.sigma).^2);
+    b = exp(-0.5*((v(:,2)-f.centers)/f.sigma).^2);
+    weights = reshape(a.*reshape(b,[],1,7),numel(e),49);
+    delta = ((weights*f.singleton)./sum(weights,2)).*f.gain;
+elseif strcmp(kind,'mamdani')
+    % Triangular input/output membership, min implication, max aggregation.
+    % Centroid of the sampled union, independently for each gain.
+    a = max(0,1-3*abs(v(:,1)-f.centers));
+    b = max(0,1-3*abs(v(:,2)-f.centers));
+    delta = zeros(numel(e),3);
+    for axis = 1:numel(e)
+        w = min(a(axis,:)',b(axis,:));
+        idx = find(w(:)>0);
+        active = f.rules(idx,:);
+        shapes = reshape(f.outMF(active(:),:),numel(idx),3,[]);
+        unionMF = reshape(max(min(shapes,reshape(w(idx),[],1)),[],1),3,[]);
+        delta(axis,:) = (unionMF*f.grid'./sum(unionMF,2))'.*f.gain;
+    end
+else
+    error('Unknown gain scheduler: %s',kind);
+end
 end

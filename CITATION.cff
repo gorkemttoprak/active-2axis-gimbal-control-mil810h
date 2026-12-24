@@ -4,7 +4,6 @@ title: "2-Axis Active Gimbal Stabilization (Pitch & Roll) with 49-Rule Fuzzy-PID
 authors:
   - family-names: "Toprak"
     given-names: "Kadir Gorkem"
-date-released: 2026-12-14
-version: "1.0.0"
+version: "1.1.0-rc.1"
 license: "MIT"
 repository-code: "https://github.com/gorkemttoprak/active-2axis-gimbal-control-mil810h"

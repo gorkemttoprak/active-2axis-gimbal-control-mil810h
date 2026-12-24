@@ -1,27 +1,45 @@
-name: Gimbal Repo Check
+name: Gimbal numerical checks
 
 on:
   push:
-    branches: [ main ]
+    branches: [main, 'fix/**', 'dev/simulation-v1.1*']
   pull_request:
-    branches: [ main ]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  verify-project:
-    runs-on: ubuntu-latest
+  matlab:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Check project structure and 4-Kombine parameters
-        shell: bash
-        run: |
-          test -f README.md
-          test -f CLAUDE.md
-          test -f docs/muhendislik_ozeti.md
-          test -f docs/fea_ve_revizyon_akisi.md
-          test -f src/config_gimbal.m
-          test -f scripts/eval_2axis_core.m
-          test -f cad_imports/parca_notlari.csv
-          test -f cad_imports/solid_fea_ozet.csv
-          test -f results/teknik_rapor_ozeti.md
-          grep -q "38" src/config_gimbal.m
-          grep -q "140" src/config_gimbal.m
+      - uses: matlab-actions/setup-matlab@v2
+        with:
+          release: R2024b
+      - uses: matlab-actions/run-command@v2
+        with:
+          command: >-
+            summary = run_gimbal();
+            assert(summary.checks.passed);
+            assert(isfile(fullfile('results','run_status.txt')));
+            sweep = run_amplitude_study();
+            assert(isequal(size(sweep),[5 3]));
+            assert(abs(sweep{3,2}.rmsMrad(1)-1.11118)<1e-5);
+            direction = Gimbal_Yon_Testi(fullfile(pwd,'results','gimbal_run.mat'));
+            model = Gimbal_Model_Karsilastir(fullfile(pwd,'results','gimbal_run.mat'),fullfile(pwd,'results'));
+            assert(all(isfinite(direction.rms(:))) && all(isfinite(model.rms(:))));
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gimbal-results
+          path: |
+            results/*.csv
+            results/*.svg
+            results/*.md
+            results/*.fis
+            results/run_status.txt
+            results/Gimbal_Karsilastirma_*/*.csv
+            results/Gimbal_Karsilastirma_*/*.html
+          if-no-files-found: error
